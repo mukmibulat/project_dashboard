@@ -8,6 +8,7 @@ from hash_map import build_hash_index, build_product_hash_index
 from pagerank import get_top_products
 from binary_heap import get_top_selling_products
 from bootstrap_analysis import analyze_customer_spending
+from minhash_lsh import MinHashLSHIndex
 
 app = FastAPI()
 
@@ -22,6 +23,7 @@ df_segment = pd.read_csv('data/amazon.csv')
 df_segment = df_segment.sort_values('OrderDate').reset_index(drop=True)
 
 segment_index = SegmentTreeIndex(df_segment)
+minhash_index = MinHashLSHIndex(df_hash, num_hashes=128, width=4, seed=42)
 
 app.mount(
     '/static',
@@ -123,3 +125,21 @@ def get_bootstrap_analysis(repeats: int = 1000):
             status_code=400,
             detail=str(error)
         )
+
+@app.get('/api/minhash/similar/{customer_id}')
+def get_similar_customers(customer_id: str, limit: int = 10):
+    if limit < 1 or limit > 50:
+        raise HTTPException(
+            status_code=400,
+            detail='limit должен быть от 1 до 50'
+        )
+
+    result = minhash_index.find_similar(customer_id, limit=limit)
+
+    if result is None:
+        raise HTTPException(
+            status_code=404,
+            detail='Покупатель не найден'
+        )
+
+    return result

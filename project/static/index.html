@@ -22,6 +22,8 @@
             --green-soft: rgba(46, 204, 113, .12);
             --red: #ff5c5c;
             --red-soft: rgba(255, 92, 92, .12);
+            --purple: #c084fc;
+            --purple-soft: rgba(192, 132, 252, .14);
             --radius: 14px;
             --mono: "SF Mono", "JetBrains Mono", Consolas, monospace;
         }
@@ -155,10 +157,29 @@
             text-transform: uppercase;
         }
 
-        .badge.hash   { background: var(--blue-soft);  color: var(--blue); }
-        .badge.tree   { background: var(--green-soft); color: var(--green); }
+        .badge.hash   { background: var(--blue-soft);   color: var(--blue); }
+        .badge.tree   { background: var(--green-soft);  color: var(--green); }
         .badge.rank   { background: var(--accent-soft); color: var(--accent); }
-        .badge.boot   { background: var(--red-soft);   color: #ff9d9d; }
+        .badge.boot   { background: var(--red-soft);    color: #ff9d9d; }
+        .badge.lsh    { background: var(--purple-soft); color: var(--purple); }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .tag-chip {
+            display: inline-block;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: 12px;
+            font-family: var(--mono);
+            color: var(--text);
+        }
 
         /* ---------- Forms ---------- */
         .field-row {
@@ -536,6 +557,7 @@
         <a href="#segment">Segment Tree</a>
         <a href="#rating">Рейтинги</a>
         <a href="#bootstrap">Bootstrap</a>
+        <a href="#minhash">MinHash + LSH</a>
     </nav>
 </header>
 
@@ -752,6 +774,46 @@
             </div>
 
             <div id="bootstrapResult"></div>
+        </section>
+    </div>
+
+    <!-- ==================== MINHASH + LSH ==================== -->
+    <div class="section-head" id="minhash">
+        <h2>🧬 MinHash + LSH</h2>
+        <span class="hint">быстрый поиск похожих покупателей по покупкам (128 хешей, ширина полосы 4)</span>
+    </div>
+
+    <div class="algo-grid">
+        <section class="card">
+            <h3><span class="badge lsh">MinHash + LSH</span> Похожие покупатели</h3>
+            <p class="sub">Поиск клиентов с похожим набором купленных товаров (CustomerID → ProductID)</p>
+
+            <div class="field-row">
+                <input type="text" id="lshCustomerId" placeholder="Например: CUST001504">
+                <input type="number" id="lshLimit" value="10" min="1" max="50"
+                       style="max-width:130px;" placeholder="Топ N">
+                <button class="primary" id="btnLsh" onclick="findSimilarCustomers()">Найти похожих</button>
+            </div>
+
+            <div id="lshSummary"></div>
+
+            <div class="table-wrap hidden" id="lshWrap" style="margin-top:12px;">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Место</th>
+                            <th>CustomerID</th>
+                            <th class="num">Точный Жаккар</th>
+                            <th class="num">MinHash (128)</th>
+                            <th class="num">Общих</th>
+                            <th class="num">Всего товаров</th>
+                            <th>Общие ProductID</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lshResult"></tbody>
+                </table>
+            </div>
+            <div id="lshError"></div>
         </section>
     </div>
 
@@ -1354,12 +1416,92 @@
         }
     }
 
+    /* =====================================================
+       MinHash + LSH — похожие покупатели
+    ===================================================== */
+    async function findSimilarCustomers() {
+        const customerId = document.getElementById('lshCustomerId').value.trim();
+        const limit = document.getElementById('lshLimit').value || 10;
+        const summary = document.getElementById('lshSummary');
+        const result = document.getElementById('lshResult');
+        const wrap = document.getElementById('lshWrap');
+        const errBox = document.getElementById('lshError');
+        const btn = document.getElementById('btnLsh');
+
+        errBox.innerHTML = '';
+        summary.innerHTML = '';
+        wrap.classList.add('hidden');
+
+        if (!customerId) {
+            showError(errBox, 'Введите CustomerID');
+            return;
+        }
+
+        setLoading(btn, true, 'Ищем…');
+
+        try {
+            const response = await fetch(
+                `/api/minhash/similar/${encodeURIComponent(customerId)}?limit=${encodeURIComponent(limit)}`
+            );
+            const data = await response.json();
+
+            if (!response.ok) {
+                showError(errBox, data.detail || 'Покупатель не найден');
+                return;
+            }
+
+            const productTags = data.products.map(p =>
+                '<span class="tag-chip" title="' + esc(p.ProductName) + '">' +
+                    esc(p.ProductID) + (p.ProductName ? ' · ' + esc(p.ProductName) : '') +
+                '</span>'
+            ).join('');
+
+            summary.innerHTML =
+                '<div class="result-box">' +
+                    '<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;">' +
+                        '<div class="big-number">' + fmtInt(data.candidates_count) +
+                            '<small>кандидатов через LSH</small></div>' +
+                        '<div class="big-number" style="color:var(--purple)">' + fmtInt(data.products_count) +
+                            '<small>товаров у ' + esc(data.CustomerID) + '</small></div>' +
+                    '</div>' +
+                    '<div class="tag-list">' + productTags + '</div>' +
+                '</div>';
+
+            if (!data.similar_customers.length) {
+                errBox.innerHTML = '<div class="result-box" style="margin-top:12px;">Похожих покупателей через LSH не найдено</div>';
+                return;
+            }
+
+            result.innerHTML = data.similar_customers.map((item, index) =>
+                '<tr>' +
+                    '<td><span class="rank-medal r' + (index + 1) + '">' + (index + 1) + '</span></td>' +
+                    '<td class="mono">' + esc(item.CustomerID) + '</td>' +
+                    '<td class="num mono">' + esc(item.jaccard.toFixed(4)) + '</td>' +
+                    '<td class="num mono">' + esc(item.minhash_similarity.toFixed(4)) + '</td>' +
+                    '<td class="num">' + fmtInt(item.common_count) + '</td>' +
+                    '<td class="num">' + fmtInt(item.total_products) + '</td>' +
+                    '<td class="mono">' + esc(item.common_products.join(', ')) + '</td>' +
+                '</tr>'
+            ).join('');
+
+            wrap.classList.remove('hidden');
+
+        } catch (error) {
+            showError(errBox, 'Ошибка: ' + error.message);
+        } finally {
+            setLoading(btn, false);
+        }
+    }
+
     /* Enter в полях поиска */
     document.getElementById('orderId').addEventListener('keydown', e => {
         if (e.key === 'Enter') findOrder();
     });
     document.getElementById('productId').addEventListener('keydown', e => {
         if (e.key === 'Enter') findProduct();
+    });
+    document.getElementById('lshCustomerId').addEventListener('keydown', e => {
+        if (e.key === 'Enter') findSimilarCustomers();
     });
 </script>
 
