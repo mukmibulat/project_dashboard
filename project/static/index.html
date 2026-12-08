@@ -94,11 +94,109 @@
             background: var(--card);
         }
 
+        .topbar nav a.active {
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+
         .layout {
             max-width: 1280px;
             margin: 0 auto;
             padding: 28px 28px 60px;
         }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background:
+                radial-gradient(620px 240px at 100% 0%, rgba(255, 153, 0, .13), transparent),
+                radial-gradient(520px 220px at 0% 100%, rgba(79, 140, 255, .11), transparent),
+                var(--card);
+            margin-bottom: 10px;
+        }
+
+        .hero-kicker {
+            text-transform: uppercase;
+            letter-spacing: 1.6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(24px, 4vw, 36px);
+            line-height: 1.15;
+            letter-spacing: -.5px;
+        }
+
+        .hero p {
+            margin: 10px 0 0;
+            color: var(--muted);
+            max-width: 760px;
+            font-size: 15px;
+        }
+
+        .algo-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .algo-chip {
+            text-decoration: none;
+            color: var(--text);
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: .15s;
+        }
+
+        .algo-chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hero-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), #ffb84d);
+            color: #1a1200;
+            font-size: 14px;
+            font-weight: 700;
+            transition: .15s;
+        }
+
+        .hero-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+        .hero-btn.ghost {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .hero-btn.ghost:hover { border-color: var(--muted); }
 
         /* ---------- Sections ---------- */
         .section-head {
@@ -106,6 +204,7 @@
             align-items: baseline;
             gap: 12px;
             margin: 36px 0 16px;
+            scroll-margin-top: 84px;
         }
 
         .section-head:first-child { margin-top: 8px; }
@@ -162,6 +261,7 @@
         .badge.rank   { background: var(--accent-soft); color: var(--accent); }
         .badge.boot   { background: var(--red-soft);    color: #ff9d9d; }
         .badge.lsh    { background: var(--purple-soft); color: var(--purple); }
+        .badge.anomaly { background: rgba(255, 92, 92, .14); color: #ff8a8a; }
 
         .tag-list {
             display: flex;
@@ -179,6 +279,44 @@
             font-size: 12px;
             font-family: var(--mono);
             color: var(--text);
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .pill.ok   { background: var(--green-soft); color: var(--green); }
+        .pill.warn { background: var(--red-soft);   color: #ff9d9d; }
+
+        .example-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 12px;
+            margin: -4px 0 12px;
+        }
+
+        .example-chip {
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 12px;
+            font-weight: 500;
+            font-family: var(--mono);
+            color: var(--text);
+        }
+
+        .example-chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: none;
         }
 
         /* ---------- Forms ---------- */
@@ -539,10 +677,24 @@
             border-top: 1px solid var(--border);
         }
 
+        @media (max-width: 900px) {
+            .topbar { flex-wrap: wrap; }
+            .topbar nav {
+                width: 100%;
+                margin-left: 0;
+                overflow-x: auto;
+                padding-bottom: 4px;
+                scrollbar-width: none;
+            }
+            .topbar nav::-webkit-scrollbar { display: none; }
+            .topbar nav a { white-space: nowrap; }
+            .section-head { scroll-margin-top: 116px; }
+        }
+
         @media (max-width: 640px) {
             .layout { padding: 18px 14px 40px; }
             .topbar { padding: 12px 14px; }
-            .topbar nav { display: none; }
+            .hero { padding: 20px; }
             .algo-grid { grid-template-columns: 1fr; }
         }
     </style>
@@ -557,31 +709,53 @@
         <a href="#segment">Segment Tree</a>
         <a href="#rating">Рейтинги</a>
         <a href="#bootstrap">Bootstrap</a>
+        <a href="#anomalies">Аномалии</a>
         <a href="#minhash">MinHash + LSH</a>
     </nav>
 </header>
 
 <div class="layout">
 
+    <div class="hero">
+        <div>
+            <div class="hero-kicker">Amazon Sales Dataset · 100 000 заказов</div>
+            <h1>Дашборд алгоритмов<br>на реальных данных</h1>
+            <p>Один датасет — семь структур и алгоритмов: хеш-таблица, дерево отрезков, PageRank,
+            бинарная куча, бутстрэп, MinHash + LSH и Isolation Forest. Выбирайте раздел и запускайте расчёт.</p>
+        </div>
+        <div class="algo-chips">
+            <a class="algo-chip" href="#search">HashMap</a>
+            <a class="algo-chip" href="#segment">Segment Tree</a>
+            <a class="algo-chip" href="#rating">PageRank + Heap</a>
+            <a class="algo-chip" href="#bootstrap">Bootstrap</a>
+            <a class="algo-chip" href="#anomalies">Isolation Forest</a>
+            <a class="algo-chip" href="#minhash">MinHash + LSH</a>
+        </div>
+        <div class="hero-actions">
+            <a class="hero-btn" href="#search">Начать с поиска</a>
+            <a class="hero-btn ghost" href="#dataset">Про датасет</a>
+        </div>
+    </div>
+
     <!-- ==================== ДАТАСЕТ ==================== -->
     <div class="section-head" id="dataset">
         <h2>📦 Датасет</h2>
-        <span class="hint">загрузите CSV, чтобы посмотреть состав и статистику данных</span>
+        <span class="hint">данные уже загружены на сервере — алгоритмы работают сразу, загрузка CSV необязательна</span>
     </div>
 
-    <div id="dropzone" class="dropzone">
+    <div class="note" style="margin-top:0;">
+        <span>✅</span>
+        <span>Алгоритмы используют датасет <span class="mono">data/Amazon.csv</span> (100 000 заказов).
+        Загрузить свой CSV можно только для локального просмотра состава и статистики в браузере —
+        на работу алгоритмов это не влияет.</span>
+    </div>
+
+    <div id="dropzone" class="dropzone" style="margin-top:14px;">
         <div class="dz-icon">📄</div>
-        <div class="dz-title">Перетащите CSV-файл сюда или нажмите для выбора</div>
-        <div class="dz-sub">Поддерживается <b>.csv</b> (разделители «,», «;», табуляция) — например, Amazon.csv</div>
+        <div class="dz-title">Проверить свой CSV (необязательно)</div>
+        <div class="dz-sub">Перетащите файл сюда или нажмите для выбора · <b>.csv</b> с разделителями «,», «;», табуляция</div>
         <input type="file" id="fileInput" accept=".csv,text/csv" class="hidden">
         <div class="progress hidden" id="uploadProgress"><div class="bar" id="uploadBar"></div></div>
-    </div>
-
-    <div class="note">
-        <span>ℹ️</span>
-        <span>✅ Данные уже загружены из датасета <span class="mono">data/Amazon.csv</span> в папке <b>data</b> —
-        алгоритмы ниже работают сразу, <b>без загрузки файла</b>.
-        CSV здесь можно выбрать только для просмотра состава и статистики локально в браузере.</span>
     </div>
 
     <div id="datasetView" class="hidden" style="margin-top:18px;">
@@ -647,6 +821,10 @@
                 <button class="primary" id="btnOrder" onclick="findOrder()">Найти заказ</button>
             </div>
 
+            <div class="example-line">Пример:
+                <button type="button" class="example-chip" onclick="fillInput('orderId', 'ORD0050001')">ORD0050001</button>
+            </div>
+
             <div id="orderResult"></div>
         </section>
 
@@ -657,6 +835,10 @@
             <div class="field-row">
                 <input type="text" id="productId" placeholder="Например: P00014">
                 <button class="primary" id="btnProduct" onclick="findProduct()">Найти товар</button>
+            </div>
+
+            <div class="example-line">Пример:
+                <button type="button" class="example-chip" onclick="fillInput('productId', 'P00014')">P00014</button>
             </div>
 
             <div id="productResult"></div>
@@ -675,11 +857,16 @@
             <p class="sub">Сумма количеств в диапазоне строк [left, right], индексы с 0</p>
 
             <div class="field-row">
-                <input type="number" id="left" placeholder="Начальный индекс (с 0)" min="0">
-                <input type="number" id="right" placeholder="Конечный индекс (включительно)" min="0">
+                <input type="number" id="left" placeholder="Начало, с 0" min="0">
+                <input type="number" id="right" placeholder="Конец, включительно" min="0">
             </div>
             <div class="field-row">
                 <button class="primary" id="btnSum" onclick="getSum()">Посчитать сумму</button>
+            </div>
+
+            <div class="example-line">Пример:
+                <button type="button" class="example-chip" onclick="fillRange(0, 4)">строки 0–4</button>
+                <button type="button" class="example-chip" onclick="fillRange(0, 99999)">весь датасет</button>
             </div>
 
             <div id="sumResult"></div>
@@ -695,6 +882,10 @@
             </div>
             <div class="field-row">
                 <button class="primary" id="btnUpdate" onclick="updateQuantity()">Изменить</button>
+            </div>
+
+            <div class="example-line">Пример:
+                <button type="button" class="example-chip" onclick="fillUpdate(0, 5)">позиция 0 → 5</button>
             </div>
 
             <div id="updateResult"></div>
@@ -769,6 +960,7 @@
 
             <div class="field-row">
                 <input type="number" id="bootRepeats" value="1000" min="100" max="10000" step="100"
+                       style="max-width:220px;"
                        placeholder="Повторений (100–10000)">
                 <button class="primary" id="btnBoot" onclick="getBootstrap()">Рассчитать</button>
             </div>
@@ -776,6 +968,51 @@
             <div id="bootstrapResult"></div>
         </section>
     </div>
+
+    <!-- ==================== ISOLATION FOREST ==================== -->
+    <div class="section-head" id="anomalies">
+        <h2>🚨 Поиск аномалий</h2>
+        <span class="hint">Isolation Forest находит необычные заказы по сумме и скидке</span>
+    </div>
+
+    <section class="card">
+        <h3><span class="badge anomaly">Isolation Forest</span> Аномальные заказы</h3>
+        <p class="sub">
+            Модель ищет заказы, которые выбиваются из общей картины по
+            <span class="mono">TotalAmount</span> и <span class="mono">Discount</span>.
+            Рядом показано, заметил бы их обычный IQR по этим же признакам.
+        </p>
+
+        <div class="field-row">
+            <input type="number" id="ifLimit" value="10" min="1" max="50"
+                   style="max-width:180px;" placeholder="Сколько показать">
+            <button class="primary" id="btnAnomalies" onclick="findAnomalies()">Найти аномалии</button>
+        </div>
+
+        <div class="example-line">Первый запуск занимает пару секунд — модель обучается на 100 000 заказов</div>
+
+        <div id="anomalySummary"></div>
+
+        <div class="table-wrap hidden" id="anomalyWrap" style="margin-top:14px;max-height:520px;">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>OrderID</th>
+                        <th>Дата</th>
+                        <th>Товар</th>
+                        <th class="num">Сумма</th>
+                        <th class="num">Скидка</th>
+                        <th class="num">Score</th>
+                        <th>IQR</th>
+                    </tr>
+                </thead>
+                <tbody id="anomalyResult"></tbody>
+            </table>
+        </div>
+
+        <div id="anomalyError"></div>
+    </section>
 
     <!-- ==================== MINHASH + LSH ==================== -->
     <div class="section-head" id="minhash">
@@ -793,6 +1030,11 @@
                 <input type="number" id="lshLimit" value="10" min="1" max="50"
                        style="max-width:130px;" placeholder="Топ N">
                 <button class="primary" id="btnLsh" onclick="findSimilarCustomers()">Найти похожих</button>
+            </div>
+
+            <div class="example-line">Пример:
+                <button type="button" class="example-chip" onclick="fillInput('lshCustomerId', 'CUST001504')">CUST001504</button>
+                <button type="button" class="example-chip" onclick="fillInput('lshCustomerId', 'CUST035571')">CUST035571</button>
             </div>
 
             <div id="lshSummary"></div>
@@ -864,6 +1106,44 @@
         ).join('');
         return '<div class="result-box" style="padding:4px 8px;">' +
                '<table class="kv-table">' + rows + '</table></div>';
+    }
+
+    /* =====================================================
+       Общие UI-хелперы
+    ===================================================== */
+    function fillInput(id, value) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        input.value = value;
+        input.focus();
+    }
+
+    function fillRange(left, right) {
+        fillInput('left', left);
+        fillInput('right', right);
+    }
+
+    function fillUpdate(pos, value) {
+        fillInput('pos', pos);
+        fillInput('value', value);
+    }
+
+    function metricCard(label, value, extra, cls) {
+        return '<div class="stat-card ' + (cls || '') + '">' +
+            '<div class="stat-label">' + esc(label) + '</div>' +
+            '<div class="stat-value">' + esc(value) + '</div>' +
+            '<div class="stat-extra">' + esc(extra) + '</div>' +
+        '</div>';
+    }
+
+    function rankBadge(rank) {
+        return '<span class="rank-medal' + (rank <= 3 ? ' r' + rank : '') + '">' +
+            fmtInt(rank) + '</span>';
+    }
+
+    function fmtScore(value) {
+        const number = Number(value);
+        return isFinite(number) ? number.toFixed(4) : '—';
     }
 
     /* =====================================================
@@ -1417,6 +1697,93 @@
     }
 
     /* =====================================================
+       Isolation Forest — аномальные заказы
+    ===================================================== */
+    async function findAnomalies() {
+        const limit = document.getElementById('ifLimit').value || 10;
+        const summary = document.getElementById('anomalySummary');
+        const result = document.getElementById('anomalyResult');
+        const wrap = document.getElementById('anomalyWrap');
+        const errBox = document.getElementById('anomalyError');
+        const btn = document.getElementById('btnAnomalies');
+
+        errBox.innerHTML = '';
+        summary.innerHTML = '<div class="result-box">Обучаем Isolation Forest и оцениваем заказы…</div>';
+        wrap.classList.add('hidden');
+
+        setLoading(btn, true, 'Анализируем…');
+
+        try {
+            const response = await fetch(
+                `/api/isolation-forest/anomalies?limit=${encodeURIComponent(limit)}`
+            );
+            const data = await response.json();
+
+            if (!response.ok) {
+                summary.innerHTML = '';
+                showError(errBox, data.detail || 'Не удалось найти аномалии');
+                return;
+            }
+
+            const medians = data.medians || {};
+            const discountMedian = typeof medians.Discount === 'number'
+                ? fmtNum(medians.Discount * 100) + '%'
+                : '—';
+
+            summary.innerHTML =
+                '<div class="stats-grid" style="margin-bottom:0;">' +
+                    metricCard('Проанализировано', fmtInt(data.rows_analyzed),
+                        'заказов с суммой и скидкой', 'accent') +
+                    metricCard('Отмечено моделью', fmtInt(data.flagged_count),
+                        'contamination ' + fmtNum(data.contamination * 100) + '%', 'red') +
+                    metricCard('Порог score', fmtScore(data.threshold),
+                        'выше порога — аномалия', 'blue') +
+                    metricCard('Медиана суммы', fmtNum(medians.TotalAmount),
+                        'типичный заказ', 'green') +
+                    metricCard('Медиана скидки', discountMedian,
+                        'типичная скидка', 'green') +
+                '</div>' +
+                '<div class="note" style="margin-top:14px;">' +
+                    '<span>ℹ️</span>' +
+                    '<span>Score — оценка необычности: чем больше, тем сильнее заказ выбивается из общей картины. ' +
+                    'Это не вероятность мошенничества, а сигнал для проверки. ' +
+                    'Из топ-' + fmtInt(data.anomalies.length) + ' заказов IQR по отдельным признакам заметил ' +
+                    fmtInt(data.iqr_flagged_in_top) + '.</span>' +
+                '</div>';
+
+            result.innerHTML = data.anomalies.map(item => {
+                const date = item.OrderDate ? String(item.OrderDate).slice(0, 10) : '—';
+                const discount = typeof item.Discount === 'number'
+                    ? fmtNum(item.Discount * 100) + '%'
+                    : '—';
+                const scoreColor = item.anomaly_score >= data.threshold ? 'var(--red)' : 'var(--text)';
+
+                return '<tr>' +
+                    '<td>' + rankBadge(item.rank) + '</td>' +
+                    '<td class="mono">' + esc(item.OrderID ?? '—') + '</td>' +
+                    '<td class="mono">' + esc(date) + '</td>' +
+                    '<td>' + esc(item.ProductName ?? '—') + '</td>' +
+                    '<td class="num mono">' + fmtNum(item.TotalAmount) + '</td>' +
+                    '<td class="num mono">' + discount + '</td>' +
+                    '<td class="num mono" style="color:' + scoreColor + '">' +
+                        fmtScore(item.anomaly_score) + '</td>' +
+                    '<td>' + (item.iqr_flag
+                        ? '<span class="pill warn">да</span>'
+                        : '<span class="pill ok">нет</span>') + '</td>' +
+                '</tr>';
+            }).join('');
+
+            wrap.classList.remove('hidden');
+
+        } catch (error) {
+            summary.innerHTML = '';
+            showError(errBox, 'Ошибка: ' + error.message);
+        } finally {
+            setLoading(btn, false);
+        }
+    }
+
+    /* =====================================================
        MinHash + LSH — похожие покупатели
     ===================================================== */
     async function findSimilarCustomers() {
@@ -1493,16 +1860,48 @@
         }
     }
 
-    /* Enter в полях поиска */
-    document.getElementById('orderId').addEventListener('keydown', e => {
-        if (e.key === 'Enter') findOrder();
+    /* Enter в полях ввода */
+    const enterActions = {
+        orderId: findOrder,
+        productId: findProduct,
+        lshCustomerId: findSimilarCustomers,
+        bootRepeats: getBootstrap,
+        left: getSum,
+        right: getSum,
+        pos: updateQuantity,
+        value: updateQuantity,
+        ifLimit: findAnomalies
+    };
+
+    Object.entries(enterActions).forEach(([id, action]) => {
+        const input = document.getElementById(id);
+        if (!input) return;
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Enter') action();
+        });
     });
-    document.getElementById('productId').addEventListener('keydown', e => {
-        if (e.key === 'Enter') findProduct();
-    });
-    document.getElementById('lshCustomerId').addEventListener('keydown', e => {
-        if (e.key === 'Enter') findSimilarCustomers();
-    });
+
+    /* Подсветка активного раздела в меню */
+    const navLinks = Array.from(document.querySelectorAll('.topbar nav a'));
+    const navSections = navLinks
+        .map(link => document.querySelector(link.getAttribute('href')))
+        .filter(Boolean);
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                navLinks.forEach(link => {
+                    link.classList.toggle(
+                        'active',
+                        link.getAttribute('href') === '#' + entry.target.id
+                    );
+                });
+            });
+        }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+
+        navSections.forEach(section => observer.observe(section));
+    }
 </script>
 
 </body>
