@@ -9,6 +9,7 @@ from pagerank import get_top_products
 from binary_heap import get_top_selling_products
 from bootstrap_analysis import analyze_customer_spending
 from minhash_lsh import MinHashLSHIndex
+from isolation_forest import find_anomalous_orders
 
 app = FastAPI()
 
@@ -34,7 +35,10 @@ app.mount(
 
 @app.get('/')
 def home():
-    return FileResponse('static/index.html')
+    return FileResponse(
+        'static/index.html',
+        headers={'Cache-Control': 'no-store'}
+    )
 
 @app.get('/api/hash-map/{order_id}')
 def get_order_by_id(order_id: str):
@@ -143,3 +147,21 @@ def get_similar_customers(customer_id: str, limit: int = 10):
         )
 
     return result
+
+
+@app.get('/api/isolation-forest/anomalies')
+def get_anomalous_orders(limit: int = 10):
+    if limit < 1 or limit > 50:
+        raise HTTPException(
+            status_code=400,
+            detail='limit должен быть от 1 до 50'
+        )
+
+    try:
+        return find_anomalous_orders(df_hash, limit)
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
